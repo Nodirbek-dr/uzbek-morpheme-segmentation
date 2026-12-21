@@ -1,0 +1,19 @@
+Data license
+
+With the consent of the compilers of the Dictionary of Uzbek Word Structure,
+B. Mengliyev and N. Khabibillayev, the electronic dictionary data in `data/`
+and the tables, benchmark, and predictions derived from them in `output/`,
+`benchmark/`, and `results/` are released under the Creative Commons
+Attribution 4.0 International license (CC BY 4.0).
+
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Please attribute:
+
+  Mengliyev B, Xabibillayev N (2026) O‘zbek tilining so‘z tarkibi lug‘ati
+  [Dictionary of Uzbek word structure]. Electronic edition.
+  https://soztarkibi.uz/
+
+and the chapter cited in README.md.
+
+The code in this repository is released under the MIT license (see LICENSE).

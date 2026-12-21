@@ -15,6 +15,7 @@ The benchmark is derived from the electronic edition of the Dictionary of Uzbek 
 |---|---|
 | `benchmark/{random,root}_{train,dev,test}.tsv` | one line per word type and gold analysis: `word<TAB>segmentation`, morphs separated by `/` |
 | `benchmark/splits.json`, `benchmark/gold.json` | the same splits and all gold analyses in JSON |
+| `benchmark/strict_split.json` | the strict split: the root-disjoint test words, with every training and development word that shares any root with them removed |
 | `experiments/` | benchmark construction, segmenters, tokenizer audit, error analysis, evaluation |
 | `results/` | all scores (`FINAL_NUMBERS.json` collects the values reported in the chapter) and model predictions |
 | `figures/` | Fig. 1 of the chapter and the script that draws it |
@@ -25,6 +26,7 @@ Word types: 43,787 (117 of them with two or more gold analyses; a prediction is 
 |---|---|---|---|---|
 | random | 35,030 | 4,378 | 4,379 | 86.3% |
 | root-disjoint | 35,030 | 4,416 | 4,341 | 0% |
+| strict (`strict_split.json`) | 27,649 | 3,628 | 4,341 | 0% (no shared root of any kind) |
 
 The root-disjoint split assigns whole groups of word types that share a first root (the root that opens the word after any prefixes) to one part, so no test word shares its first root with a training word. Roots inside compounds are not used for grouping, because they would merge 57.8% of the vocabulary into one group. 1,716 root-disjoint test words (39.5%) therefore share a root with the training data through a compound, 1,328 of them because their first root occurs as a later compound part in training (`experiments/overlap.py`, `results/res_overlap.json`). These words are harder, not easier, for the supervised models; `experiments/overlap_subsets.py` scores every segmenter on both subsets (`results/res_overlap_subsets.json`).
 
@@ -60,6 +62,16 @@ P, R, and F1 refer to morpheme boundaries; Acc is word accuracy in %.
 | Mistral Tekken (131k BPE) | 0.262 | 0.475 | 0.338 | 4.24 | 5.9% | 26.2% |
 
 The gold segmentation has 2.79 morphemes per word. Results on all 43,787 word types, apostrophe variants (U+2018, U+02BB, U+0027), and the in-domain SentencePiece models are in `results/res_tok*.json`.
+
+## Robustness checks (revision, December 2026)
+
+Added in answer to the review of the chapter. All intervals and paired tests resample whole groups of test words that share a first root (10,000 resamples; 1,144 groups in the root-disjoint and strict test sets, 2,941 in the random one).
+
+* `python experiments/grouped_boot.py` gives the grouped intervals of the Table 2 systems and the paired tests (`results/res_grouped_bootstrap.json`). CRF on the root-disjoint split: F1 = 0.871, 95% CI 0.854 to 0.887. BiLSTM against the CRF with the jackknifed lexicon: significant for one of the three seeds only (p = 0.026).
+* `python experiments/strict_split.py` builds the strict split and retrains every segmenter on it (`results/res_strict_split.json`, `results/pred_strict_*.json`, grouped intervals in `results/res_strict_grouped_ci.json`). F1: BiLSTM 0.862 (mean of three seeds), CRF with jackknifed lexicon 0.836, CRF 0.831, affix stripping 0.596, Morfessor 0.465.
+* `python experiments/repeated_splits.py` rebuilds the random and root-disjoint splits with seeds 20261120 to 20261124 and retrains affix stripping, the CRF, the CRF with root lexicon, and the BiLSTM (one seed per split) on each (`results/res_repeated_splits.json`). Over the six pairs of splits, the CRF reached F1 = 0.936 to 0.941 (random) and 0.869 to 0.883 (root-disjoint), and the ranking of the supervised systems was the same on every split.
+
+The shared code is in `experiments/split_lib.py` and `experiments/robust_lib.py`.
 
 ## Reproducing the experiments
 
