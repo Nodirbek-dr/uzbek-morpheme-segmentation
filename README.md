@@ -31,7 +31,7 @@ affixes by explicit boundary marks. The repository has two parts:
 | `tests/sample_base.json`, `tests/sample_affixes.json` | A small synthetic sample in the input format, for a smoke test |
 | `data/` | The two arrays of the electronic edition, exported from its HTML on 12 November 2026 (`base.json`, 43,706 items; `affixes.json`, 590 rows) |
 | `output/` | Derived tables written by the pipeline (`entries.csv`, `segments.csv`, `notes.csv`, `index.csv`, `results.json`, `results.md`) and `fig1.png` (segments per entry; rank-frequency of post-root segments) |
-| `benchmark/` | The benchmark: gold segmentations of 43,787 word types, the random and root-disjoint splits, and their documentation |
+| `benchmark/` | The benchmark: gold segmentations of 43,787 word types, the random, root-disjoint, and strict splits, and their documentation |
 | `experiments/` | The segmentation systems (affix stripping, Morfessor, CRF, BiLSTM tagger) and the tokenizer audit |
 | `results/` | Results and predictions of every experiment reported in the chapter |
 | `figures/` | Fig. 1 of the chapter and the script that draws it |
@@ -119,6 +119,7 @@ strings, 12,705 of 12,831 unanimous.
 
 ## License
 
-Code: MIT (see `LICENSE`). The dictionary itself remains the work of its
-compilers; the derived tables and the benchmark are published for research
-and for verification of the chapter.
+Code: MIT (see `LICENSE`). Data: with the consent of the dictionary's
+compilers, B. Mengliyev and N. Khabibillayev, the electronic dictionary data
+(`data/`) and the derived tables, benchmark, and predictions (`output/`,
+`benchmark/`, `results/`) are released under CC BY 4.0 (see `LICENSE-DATA`).
